@@ -1,0 +1,40 @@
+
+! ==========================================
+! ACL: DMZ_IN
+! Source: DMZ - 172.16.0.0/24
+! Purpose: Isolate DMZ from internal LAN
+! ==========================================
+
+enable
+configure terminal
+
+ip access-list extended DMZ_IN
+
+! Allow TCP return traffic toward internal LAN
+permit tcp 172.16.0.0 0.0.0.255 192.168.0.0 0.0.255.255 established
+
+! Allow ICMP echo replies toward internal LAN
+permit icmp 172.16.0.0 0.0.0.255 192.168.0.0 0.0.255.255 echo-reply
+
+! Allow Bastion to send Syslog to internal server (UDP 514)
+permit udp host 172.16.0.20 host 192.168.30.10 eq 514
+
+! Block other traffic from DMZ to internal LAN
+deny ip 172.16.0.0 0.0.0.255 192.168.0.0 0.0.255.255
+
+! Allow traffic from DMZ to other destinations
+permit ip 172.16.0.0 0.0.0.255 any
+
+exit
+
+! Apply ACL inbound on DMZ interface
+interface gigabitEthernet 0/1
+ ip access-group DMZ_IN in
+exit
+
+end
+write memory
+
+! Verification
+show access-lists
+show ip interface gigabitEthernet 0/1
