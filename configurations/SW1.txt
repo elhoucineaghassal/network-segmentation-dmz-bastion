@@ -1,1 +1,56 @@
 
+! ==========================================
+! SW1 - LAN SWITCH CONFIGURATION
+! Cisco Catalyst 2960
+! ==========================================
+
+enable
+configure terminal
+
+hostname SW1
+
+! VLAN CREATION
+vlan 10
+ name ADMIN
+exit
+
+vlan 20
+ name UTILISATEURS
+exit
+
+vlan 30
+ name SERVEURS
+exit
+
+! ACCESS PORTS - VLAN 10 ADMIN
+interface range fa0/1 - 5
+ switchport mode access
+ switchport access vlan 10
+exit
+
+! ACCESS PORTS - VLAN 20 USERS
+interface range fa0/6 - 10
+ switchport mode access
+ switchport access vlan 20
+exit
+
+! ACCESS PORTS - VLAN 30 SERVERS
+interface range fa0/11 - 15
+ switchport mode access
+ switchport access vlan 30
+exit
+
+! TRUNK LINK TO R1
+interface gi0/1
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20,30
+ description TRUNK-VERS-R1
+exit
+
+end
+write memory
+
+! VERIFICATION COMMANDS
+show vlan brief
+show interfaces trunk
+
