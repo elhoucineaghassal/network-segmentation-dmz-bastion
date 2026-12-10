@@ -1,0 +1,52 @@
+
+! ==========================================
+! ACL: INTERNET_IN
+! Source: External Network
+! Purpose: Filter traffic from Internet
+! ==========================================
+
+enable
+configure terminal
+
+ip access-list extended INTERNET_IN
+
+! Allow HTTP access to public Web Server
+permit tcp any host 172.16.0.10 eq 80
+
+! Allow HTTPS access to public Web Server
+permit tcp any host 172.16.0.10 eq 443
+
+! Allow SSH access to Bastion only
+permit tcp any host 172.16.0.20 eq 22
+
+! Allow ICMP Echo Request to public Web Server
+permit icmp any host 172.16.0.10 echo
+
+! Allow TCP return traffic toward DMZ
+permit tcp any 172.16.0.0 0.0.0.255 established
+
+! Allow ICMP Echo Replies toward DMZ
+permit icmp any 172.16.0.0 0.0.0.255 echo-reply
+
+! Allow TCP return traffic toward internal LAN
+permit tcp any 192.168.0.0 0.0.255.255 established
+
+! Allow ICMP Echo Replies toward internal LAN
+permit icmp any 192.168.0.0 0.0.255.255 echo-reply
+
+! Deny all other incoming traffic
+deny ip any any
+
+exit
+
+! Apply ACL inbound on Internet interface
+interface gigabitEthernet 0/2
+ ip access-group INTERNET_IN in
+exit
+
+end
+write memory
+
+! Verification
+show access-lists
+show ip interface gigabitEthernet 0/2
