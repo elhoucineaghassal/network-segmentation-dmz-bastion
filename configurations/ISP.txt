@@ -1,0 +1,45 @@
+
+! ==========================================
+! ISP - INTERNET SIMULATION ROUTER
+! Cisco 2911
+! ==========================================
+
+enable
+configure terminal
+
+hostname ISP
+no ip domain-lookup
+
+! ------------------------------------------
+! LINK TO COMPANY ROUTER R1
+! ------------------------------------------
+interface gigabitEthernet 0/0
+ description LINK-VERS-R1
+ ip address 203.0.113.1 255.255.255.252
+ no shutdown
+exit
+
+! ------------------------------------------
+! EXTERNAL NETWORK
+! ------------------------------------------
+interface gigabitEthernet 0/1
+ description VERS-PC-EXT
+ ip address 198.51.100.1 255.255.255.0
+ no shutdown
+exit
+
+! ------------------------------------------
+! ROUTES TO SOCMAR NETWORKS
+! ------------------------------------------
+ip route 172.16.0.0 255.255.255.0 203.0.113.2
+
+ip route 192.168.0.0 255.255.0.0 203.0.113.2
+
+end
+write memory
+
+! ------------------------------------------
+! VERIFICATION
+! ------------------------------------------
+show ip interface brief
+show ip route
