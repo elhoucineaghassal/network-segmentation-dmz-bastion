@@ -1,0 +1,102 @@
+
+! ==========================================
+! R1 - MAIN ROUTER CONFIGURATION
+! Cisco 2911
+! ==========================================
+
+enable
+configure terminal
+
+hostname R1
+no ip domain-lookup
+
+! ------------------------------------------
+! TRUNK LINK TO SW1
+! ------------------------------------------
+interface gigabitEthernet 0/0
+ description TRUNK-VERS-SW1
+ no shutdown
+exit
+
+! ------------------------------------------
+! VLAN 10 - ADMIN
+! ------------------------------------------
+interface gigabitEthernet 0/0.10
+ description VLAN10-ADMIN
+ encapsulation dot1Q 10
+ ip address 192.168.10.1 255.255.255.0
+exit
+
+! ------------------------------------------
+! VLAN 20 - USERS
+! ------------------------------------------
+interface gigabitEthernet 0/0.20
+ description VLAN20-UTILISATEURS
+ encapsulation dot1Q 20
+ ip address 192.168.20.1 255.255.255.0
+exit
+
+! ------------------------------------------
+! VLAN 30 - SERVERS
+! ------------------------------------------
+interface gigabitEthernet 0/0.30
+ description VLAN30-SERVEURS
+ encapsulation dot1Q 30
+ ip address 192.168.30.1 255.255.255.0
+exit
+
+! ------------------------------------------
+! DMZ INTERFACE
+! ------------------------------------------
+interface gigabitEthernet 0/1
+ description VERS-DMZ
+ ip address 172.16.0.1 255.255.255.0
+ no shutdown
+exit
+
+! ------------------------------------------
+! INTERNET INTERFACE
+! ------------------------------------------
+interface gigabitEthernet 0/2
+ description VERS-INTERNET
+ ip address 203.0.113.2 255.255.255.252
+ no shutdown
+exit
+
+! ------------------------------------------
+! DEFAULT ROUTE TO ISP
+! ------------------------------------------
+ip route 0.0.0.0 0.0.0.0 203.0.113.1
+
+! ------------------------------------------
+! SSH ADMINISTRATION
+! ------------------------------------------
+ip domain-name tp.local
+
+! Configure a local admin username and enable secret
+! with lab-only credentials before applying this section.
+
+! Generate RSA keys (interactive on some IOS versions)
+! crypto key generate rsa general-keys modulus 1024
+
+ip ssh version 2
+
+! Allow SSH administration only from BASTION
+access-list 10 permit host 172.16.0.20
+
+line vty 0 4
+ transport input ssh
+ login local
+ access-class 10 in
+ exec-timeout 5 0
+exit
+
+end
+write memory
+
+! ------------------------------------------
+! VERIFICATION
+! ------------------------------------------
+show ip interface brief
+show ip route
+show running-config
