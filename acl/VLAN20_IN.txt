@@ -1,1 +1,44 @@
 
+
+! ==========================================
+! ACL: VLAN20_IN
+! Source: VLAN 20 - USERS
+! Purpose: Restrict access to ADMIN and SERVERS
+! ==========================================
+
+enable
+configure terminal
+
+ip access-list extended VLAN20_IN
+
+! Allow HTTP access to internal Intranet server
+permit tcp 192.168.20.0 0.0.0.255 host 192.168.30.10 eq 80
+
+! Allow TCP return traffic for connections initiated by ADMIN
+permit tcp 192.168.20.0 0.0.0.255 192.168.10.0 0.0.0.255 established
+
+! Allow ICMP echo replies toward ADMIN
+permit icmp 192.168.20.0 0.0.0.255 192.168.10.0 0.0.0.255 echo-reply
+
+! Deny other traffic from USERS to ADMIN
+deny ip 192.168.20.0 0.0.0.255 192.168.10.0 0.0.0.255
+
+! Deny other traffic from USERS to SERVERS
+deny ip 192.168.20.0 0.0.0.255 192.168.30.0 0.0.0.255
+
+! Allow other destinations, including DMZ and Internet
+permit ip any any
+
+exit
+
+! Apply ACL inbound on VLAN 20
+interface gigabitEthernet 0/0.20
+ ip access-group VLAN20_IN in
+exit
+
+end
+write memory
+
+! Verification
+show access-lists
+show ip interface gigabitEthernet 0/0.20
