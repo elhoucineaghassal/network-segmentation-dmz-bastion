@@ -1,0 +1,87 @@
+
+! ==========================================
+! BASTION HOST CONFIGURATION
+! Cisco 2911 - DMZ
+! ==========================================
+
+enable
+configure terminal
+
+hostname BASTION
+no ip domain-lookup
+
+! ------------------------------------------
+! DMZ NETWORK CONFIGURATION
+! ------------------------------------------
+interface gigabitEthernet 0/0
+ description CONNEXION-DMZ
+ ip address 172.16.0.20 255.255.255.0
+ no shutdown
+exit
+
+! Bastion acts as a host, not as a router
+no ip routing
+ip default-gateway 172.16.0.1
+
+! ------------------------------------------
+! SSH CONFIGURATION
+! ------------------------------------------
+ip domain-name tp.local
+
+! Create a local lab administrator account
+! Use a LAB-ONLY password; never publish real credentials.
+! username admin privilege 15 secret <LAB_ONLY_SECRET>
+
+! Configure enable secret locally; do not publish its value.
+! enable secret <LAB_ONLY_ENABLE_SECRET>
+
+! Generate RSA keys interactively on the device:
+! crypto key generate rsa general-keys modulus 1024
+
+ip ssh version 2
+ip ssh time-out 60
+ip ssh authentication-retries 3
+
+! ------------------------------------------
+! BRUTE FORCE PROTECTION
+! ------------------------------------------
+login block-for 60 attempts 3 within 30
+login on-failure log
+login on-success log
+
+! ------------------------------------------
+! BASIC HARDENING
+! ------------------------------------------
+service password-encryption
+
+banner motd # Acces reserve au personnel autorise. #
+
+line vty 0 4
+ transport input ssh
+ login local
+ exec-timeout 5 0
+exit
+
+line console 0
+ exec-timeout 5 0
+ logging synchronous
+exit
+
+! ------------------------------------------
+! SYSLOG CONFIGURATION
+! ------------------------------------------
+service timestamps log datetime msec
+logging buffered 8192
+logging host 192.168.30.10
+logging trap informational
+
+end
+write memory
+
+! ------------------------------------------
+! VERIFICATION
+! ------------------------------------------
+show ip interface brief
+show ip ssh
+show login
+show running-config
